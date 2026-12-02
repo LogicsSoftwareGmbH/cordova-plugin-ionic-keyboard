@@ -214,7 +214,19 @@ NSString* UITraitsClassString;
 
 - (void)_updateFrame
 {
-    CGSize statusBarSize = [[UIApplication sharedApplication] statusBarFrame].size;
+    // Logics fork (2.2.0-logics): under the UIScene life cycle of cordova-ios 8 the app delegate's window is always nil, so
+    // the window and the status bar are taken from the web view's own window (scene) instead of UIApplication / its delegate.
+    // See ionic-team/cordova-plugin-ionic-keyboard#184 and LogicsSoftwareGmbH/connect#5792.
+    UIWindow *window = self.webView.window ?: self.viewController.view.window;
+
+    // [UIApplication statusBarFrame] is deprecated since iOS 13 and reports nothing under the scene life cycle (iOS 27,
+    // same failure as apache/cordova-plugin-statusbar#294). No window / scene yet -> CGRectZero (height 0, as without a status bar).
+    CGRect statusBarFrame = CGRectZero;
+    UIStatusBarManager *statusBarManager = window.windowScene.statusBarManager;
+    if (statusBarManager != nil) {
+        statusBarFrame = statusBarManager.statusBarFrame;
+    }
+    CGSize statusBarSize = statusBarFrame.size;
     int statusBarHeight = MIN(statusBarSize.width, statusBarSize.height);
     
     int _paddingBottom = (int)self.paddingBottom;
@@ -224,7 +236,10 @@ NSString* UITraitsClassString;
     }
     NSLog(@"CDVIonicKeyboard: updating frame");
     // NOTE: to handle split screen correctly, the application's window bounds must be used as opposed to the screen's bounds.
-    CGRect f = [[[[UIApplication sharedApplication] delegate] window] bounds];
+    // Logics fork: the web view's window (zeytechinc/cordova-plugin-ionic-keyboard@cb60c54) instead of
+    // [[[UIApplication sharedApplication] delegate] window], which is nil under cordova-ios 8 and made the frame CGRectZero
+    // (blank app on the first keyboard show). Without a window, fall back to the view controller's view (never a zero frame).
+    CGRect f = window != nil ? window.bounds : self.viewController.view.bounds;
     CGRect wf = self.webView.frame;
     switch (self.keyboardResizes) {
         case ResizeBody:

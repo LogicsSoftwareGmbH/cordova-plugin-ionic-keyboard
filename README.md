@@ -1,3 +1,7 @@
+# cordova-plugin-ionic-keyboard (Logics fork)
+
+> **Logics fork `2.2.0-logics`:** upstream 2.2.0 with a fix for cordova-ios 8 (UIScene life cycle); Android and the JS API are unchanged. Under cordova-ios 8 the app delegate's `window` is always `nil`, so `_updateFrame` set the web view frame to zero and the whole app went blank on the first keyboard show ([ionic-team/cordova-plugin-ionic-keyboard#184](https://github.com/ionic-team/cordova-plugin-ionic-keyboard/issues/184)). The window bounds now come from the web view's own window ([zeytechinc/cordova-plugin-ionic-keyboard@cb60c54](https://github.com/zeytechinc/cordova-plugin-ionic-keyboard/commit/cb60c547fa0927f23f5d3f177f05766e5109d53d)), falling back to the view controller's view, and the status bar frame from the window scene's `UIStatusBarManager` instead of the deprecated `[UIApplication statusBarFrame]`, which reports nothing under the scene life cycle on iOS 27 (same failure as [apache/cordova-plugin-statusbar#294](https://github.com/apache/cordova-plugin-statusbar/issues/294)). Requires iOS 13+. Install with `cordova plugin add https://github.com/LogicsSoftwareGmbH/cordova-plugin-ionic-keyboard.git#2.2.0-logics`. Upstream README follows.
+
 # cordova-plugin-ionic-keyboard
 
 This plugin has been designed to work seamlessly with `cordova-plugin-ionic-webview`, so make sure you have it installed first:
